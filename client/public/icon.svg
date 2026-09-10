@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="LegalHelp">
+  <rect width="512" height="512" rx="96" fill="#141413"/>
+  <path
+    d="M256 88 136 134v101c0 82 51 139 120 165 69-26 120-83 120-165V134L256 88z"
+    fill="none"
+    stroke="#d8a94a"
+    stroke-width="28"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M196 258 237 298 320 211"
+    fill="none"
+    stroke="#d8a94a"
+    stroke-width="28"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
