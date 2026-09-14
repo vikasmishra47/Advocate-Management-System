@@ -1,0 +1,23 @@
+# Blueprint for the Express API. Frontend stays on Vercel.
+# Sensitive values are left unsynced — set them in the Render dashboard.
+services:
+  - type: web
+    name: legalhelp-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '20'
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 7d

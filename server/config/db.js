@@ -11,7 +11,9 @@ let memoryServer;
 
 async function connectUri(uri) {
   mongoose.set('strictQuery', true);
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 3000 });
+  const isProd = (process.env.NODE_ENV || 'development') === 'production';
+  const timeoutMs = process.env.VERCEL || isProd ? 10000 : 3000;
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: timeoutMs });
   console.log(`MongoDB connected (${mongoose.connection.name})`);
 }
 
@@ -66,6 +68,10 @@ async function connectDB(uri, attempt = 1) {
   }
 }
 
+function isConnected() {
+  return mongoose.connection.readyState === 1;
+}
+
 async function disconnectDB() {
   await mongoose.disconnect();
   if (memoryServer) {
@@ -74,4 +80,4 @@ async function disconnectDB() {
   }
 }
 
-module.exports = { connectDB, disconnectDB };
+module.exports = { connectDB, disconnectDB, isConnected };

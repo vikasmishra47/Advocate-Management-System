@@ -11,8 +11,9 @@ async function start() {
   await connectDB(env.mongoUri);
   const app = createApp();
   startScheduler();
-  app.listen(env.port, () => {
-    console.log(`Advocate API listening on http://localhost:${env.port}`);
+  // Render injects PORT and expects the process to bind 0.0.0.0 (all interfaces).
+  app.listen(env.port, '0.0.0.0', () => {
+    console.log(`Advocate API listening on port ${env.port}`);
   });
 }
 

@@ -4,7 +4,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 
-const { parseClientOrigins } = require('./config/env');
+const { parseClientOrigins, isProjectVercelOrigin } = require('./config/env');
 const { auth } = require('./middleware/auth');
 const { requireStaff, requireClient } = require('./middleware/roles');
 const { notFound } = require('./middleware/notFound');
@@ -47,6 +47,8 @@ function createApp() {
   const app = express();
   const allowedOrigins = parseClientOrigins();
 
+  app.set('trust proxy', 1);
+
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -59,7 +61,7 @@ function createApp() {
           callback(null, true);
           return;
         }
-        callback(null, allowedOrigins.includes(origin));
+        callback(null, allowedOrigins.includes(origin) || isProjectVercelOrigin(origin));
       },
       credentials: true,
     })
@@ -70,12 +72,19 @@ function createApp() {
     app.use(morgan('dev'));
   }
 
-  ensureUploadDir();
+  try {
+    ensureUploadDir();
+  } catch (err) {
+    console.warn('Upload directory is not writable:', err.message);
+  }
   app.use('/uploads', express.static(path.resolve(process.env.UPLOAD_DIR || path.join(__dirname, 'uploads'))));
 
-  app.get('/api/v1/health', (_req, res) => {
+  const health = (_req, res) => {
     res.json({ success: true, data: { status: 'ok', service: 'LegalHelp' } });
-  });
+  };
+  app.get('/', health);
+  app.get('/health', health);
+  app.get('/api/v1/health', health);
 
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/v1/esign/public', esignPublicRoutes);
