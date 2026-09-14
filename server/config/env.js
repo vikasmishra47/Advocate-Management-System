@@ -74,7 +74,9 @@ function loadEnv() {
 
   const mongoUri = process.env.MONGO_URI;
   if (nodeEnv === 'production' && /127\.0\.0\.1|localhost/i.test(String(mongoUri))) {
-    console.warn('MONGO_URI points at localhost. Render cannot reach a database on your computer — use MongoDB Atlas.');
+    throw new Error(
+      'MONGO_URI must be a MongoDB Atlas URI in production. localhost/127.0.0.1 is not reachable on Render.'
+    );
   }
 
   return {

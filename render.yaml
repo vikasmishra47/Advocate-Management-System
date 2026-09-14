@@ -5,6 +5,7 @@ services:
     name: legalhelp-api
     runtime: node
     rootDir: server
+    branch: master
     buildCommand: npm install --omit=dev
     startCommand: npm start
     healthCheckPath: /api/v1/health
