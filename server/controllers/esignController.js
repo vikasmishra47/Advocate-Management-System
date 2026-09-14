@@ -6,6 +6,7 @@ const DocumentFile = require('../models/DocumentFile');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const { logFromRequest } = require('../services/activityLogService');
+const { primaryClientUrl } = require('../config/env');
 const { ensureUploadDir, publicUrl } = require('../services/documentUploadService');
 const { addDays } = require('../utils/dates');
 
@@ -38,7 +39,7 @@ const create = asyncHandler(async (req, res) => {
     createdBy: req.user._id,
   });
   const populated = await ESignRequest.findById(item._id).populate(populate);
-  const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+  const clientUrl = primaryClientUrl();
   await logFromRequest(req, {
     action: `requested e-sign from ${req.body.recipientName}`,
     targetType: 'esign',

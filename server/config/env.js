@@ -5,6 +5,41 @@ require('dotenv').config({
 });
 
 const required = ['MONGO_URI', 'JWT_SECRET'];
+const LOCAL_CLIENT = 'http://localhost:5173';
+
+function normalizeOrigin(value) {
+  return String(value || '')
+    .trim()
+    .replace(/\/+$/, '');
+}
+
+/** Comma-separated CLIENT_URL plus local Vite origin. Used by CORS. */
+function parseClientOrigins() {
+  const fromEnv = String(process.env.CLIENT_URL || '')
+    .split(',')
+    .map(normalizeOrigin)
+    .filter(Boolean);
+  return [...new Set([LOCAL_CLIENT, ...fromEnv])];
+}
+
+function isLocalOrigin(origin) {
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+}
+
+/** Public frontend origin for e-sign / email links (not CORS). */
+function primaryClientUrl() {
+  const fromEnv = String(process.env.CLIENT_URL || '')
+    .split(',')
+    .map(normalizeOrigin)
+    .filter(Boolean);
+  if (!fromEnv.length) return LOCAL_CLIENT;
+  const isProd = (process.env.NODE_ENV || 'development') === 'production';
+  if (isProd) {
+    const remote = fromEnv.find((origin) => !isLocalOrigin(origin));
+    if (remote) return remote;
+  }
+  return fromEnv[0];
+}
 
 function loadEnv() {
   const missing = required.filter((key) => !process.env[key]);
@@ -18,9 +53,9 @@ function loadEnv() {
     mongoUri: process.env.MONGO_URI,
     jwtSecret: process.env.JWT_SECRET,
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-    clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+    clientUrl: primaryClientUrl(),
     uploadDir: process.env.UPLOAD_DIR || 'uploads',
   };
 }
 
-module.exports = { loadEnv };
+module.exports = { loadEnv, parseClientOrigins, primaryClientUrl };

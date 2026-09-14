@@ -19,3 +19,4 @@ server/.mongo-data/
 !.vscode/launch.json
 !.vscode/tasks.json
 .idea/
+.vercel/

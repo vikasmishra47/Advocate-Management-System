@@ -4,6 +4,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 
+const { parseClientOrigins } = require('./config/env');
 const { auth } = require('./middleware/auth');
 const { requireStaff, requireClient } = require('./middleware/roles');
 const { notFound } = require('./middleware/notFound');
@@ -44,7 +45,7 @@ const researchRoutes = require('./routes/researchRoutes');
 
 function createApp() {
   const app = express();
-  const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+  const allowedOrigins = parseClientOrigins();
 
   app.use(
     helmet({
@@ -53,7 +54,13 @@ function createApp() {
   );
   app.use(
     cors({
-      origin: clientUrl,
+      origin(origin, callback) {
+        if (!origin) {
+          callback(null, true);
+          return;
+        }
+        callback(null, allowedOrigins.includes(origin));
+      },
       credentials: true,
     })
   );

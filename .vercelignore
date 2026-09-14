@@ -1,0 +1,9 @@
+node_modules
+.mongo-data
+server/uploads
+client/dist
+coverage
+.env
+.env.*
+!.env.example
+.vercel
