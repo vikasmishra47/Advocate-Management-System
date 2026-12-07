@@ -1,11 +1,57 @@
-# LegalHelp
+# LegalHelp — Advocate Management System
+
+[![CI](https://github.com/vikasmishra47/Advocate-Management-System/actions/workflows/ci.yml/badge.svg)](https://github.com/vikasmishra47/Advocate-Management-System/actions/workflows/ci.yml)
+[![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-20-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-4.21-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![JWT](https://img.shields.io/badge/Auth-JWT%20RBAC-000000?logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
+[![Tests](https://img.shields.io/badge/Tests-Jest%20%2B%20Supertest-C21325?logo=jest&logoColor=white)](https://jestjs.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Full-stack legal case management for an Indian law firm (demo firm: **Sharma and Associates**). React client, Express REST API, MongoDB. The product brand is **LegalHelp**.
 
+## Architecture
+
+```mermaid
+flowchart TB
+    UI["React 18 + Vite Client<br/>(Dashboard, Cases, Registry, Calendar, Portal)"] -->|"REST /api/v1/* (Bearer JWT)"| API["Express 4 REST API<br/>(Node.js / Vercel Serverless api/index.js)"]
+    API --> AUTH["Auth & RBAC Middleware<br/>(admin, advocate, client)"]
+    AUTH --> CTRL["Domain Controllers & Services<br/>(Cases, Clients, Drafts, Stamp Duty, GST/ITR)"]
+    CTRL --> DB[("MongoDB / Mongoose")]
+    CTRL --> FILES[("Document Storage<br/>server/uploads")]
+    CTRL --> EXT["Swappable Case Status Providers<br/>(Manual, NAPIX, Vendor)"]
 ```
-advocate-management/
-├── client/          React 18 + Vite
-├── server/          Node + Express + Mongoose
+
+## Request Lifecycle
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as Advocate / Client
+    participant FE as React Client
+    participant BE as Express API (/api/v1)
+    participant DB as MongoDB
+
+    A->>FE: Sign in
+    FE->>BE: POST /api/v1/auth/login
+    BE->>DB: Verify bcryptjs hash
+    BE-->>FE: JWT Token + User Role (admin / advocate / client)
+
+    A->>FE: Create Case / Calculate Stamp Duty / Upload Doc
+    FE->>BE: Request + Authorization: Bearer JWT
+    BE->>BE: Validate payload (express-validator) & RBAC
+    BE->>DB: Persist Case / Registry / Activity log
+    BE-->>FE: JSON Response
+```
+
+## Repository Structure
+
+```
+Advocate-Management-System/
+├── api/             Vercel serverless Express entry point
+├── client/          React 18 + Vite frontend
+├── server/          Node + Express + Mongoose REST API & Jest test suites
 └── README.md
 ```
 
@@ -126,3 +172,7 @@ See `server/README.md` for request/response shapes.
 **`connect ECONNREFUSED 127.0.0.1:27017`** — MongoDB is not running. Start local `mongod`, or set `MONGO_URI` in `server/.env` to an Atlas connection string, then `npm run seed` and `npm run dev` again.
 
 **Windows native-module errors** — password hashing uses `bcryptjs` (bcrypt-compatible, no C++ toolchain required).
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
