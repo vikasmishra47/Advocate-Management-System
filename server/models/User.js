@@ -61,9 +61,10 @@ userSchema.methods.comparePassword = function comparePassword(plain) {
   return bcrypt.compare(plain, this.passwordHash);
 };
 
-userSchema.methods.passwordChangedAfterToken = function passwordChangedAfterToken(iat) {
-  if (!this.passwordChangedAt || iat == null) return false;
-  return Number(iat) * 1000 < this.passwordChangedAt.getTime();
+userSchema.methods.passwordChangedAfterToken = function passwordChangedAfterToken(iat, iatMs) {
+  if (!this.passwordChangedAt || (iat == null && iatMs == null)) return false;
+  const issuedAtMs = iatMs != null ? Number(iatMs) : Number(iat) * 1000;
+  return issuedAtMs < this.passwordChangedAt.getTime();
 };
 
 userSchema.methods.toSafeJSON = function toSafeJSON() {

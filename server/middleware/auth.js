@@ -23,7 +23,7 @@ const auth = asyncHandler(async (req, res, next) => {
     throw new ApiError(401, 'User no longer exists');
   }
 
-  if (user.passwordChangedAfterToken(decoded.iat)) {
+  if (user.passwordChangedAfterToken(decoded.iat, decoded.iatMs)) {
     throw new ApiError(401, 'Password was recently changed. Please sign in again.');
   }
 
