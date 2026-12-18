@@ -11,6 +11,7 @@ import {
   IconPercentage,
   IconReceiptTax,
   IconScale,
+  IconSparkles,
   IconTable,
   IconUsers,
 } from '@tabler/icons-react';
@@ -24,6 +25,7 @@ export const NAV_ITEMS = [
   { to: '/delegations', label: 'Juniors', icon: IconUsers, group: 'practice' },
   { to: '/clients', label: 'Clients', icon: IconAddressBook, primary: true },
   { to: '/drafts', label: 'Drafts', icon: IconEdit, group: 'practice' },
+  { to: '/ai', label: 'AI Assistant', icon: IconSparkles, group: 'practice' },
   { to: '/research', label: 'Research', icon: IconScale, group: 'practice' },
   { to: '/registry', label: 'Registry', icon: IconBuildingBank, group: 'compliance' },
   { to: '/rate-tables', label: 'Rate tables', icon: IconTable, group: 'compliance' },

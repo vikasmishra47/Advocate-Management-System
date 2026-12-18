@@ -31,6 +31,7 @@ const LimitationsPage = lazy(() => import('./pages/LimitationsPage'));
 const ReportsPage = lazy(() => import('./pages/ReportsPage'));
 const EsignPage = lazy(() => import('./pages/EsignPage'));
 const ResearchPage = lazy(() => import('./pages/ResearchPage'));
+const AIAssistantPage = lazy(() => import('./pages/AIAssistantPage'));
 const SavedResearchPage = lazy(() => import('./pages/SavedResearchPage'));
 const StatuteBrowserPage = lazy(() => import('./pages/StatuteBrowserPage'));
 const JudgmentSearchPage = lazy(() => import('./pages/JudgmentSearchPage'));
@@ -76,6 +77,7 @@ export default function App() {
                     <Route path="/cases" element={<CasesPage />} />
                     <Route path="/clients" element={<ClientsPage />} />
                     <Route path="/drafts" element={<DraftsPage />} />
+                    <Route path="/ai" element={<AIAssistantPage />} />
                     <Route path="/research" element={<ResearchPage />} />
                     <Route path="/research/saved" element={<SavedResearchPage />} />
                     <Route path="/research/statutes" element={<StatuteBrowserPage />} />
