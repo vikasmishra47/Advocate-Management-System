@@ -42,6 +42,7 @@ const externalDataRoutes = require('./routes/externalDataRoutes');
 const judgmentRoutes = require('./routes/judgmentRoutes');
 const rateTableRoutes = require('./routes/rateTableRoutes');
 const researchRoutes = require('./routes/researchRoutes');
+const aiRoutes = require('./routes/aiRoutes');
 
 function createApp() {
   const app = express();
@@ -120,6 +121,7 @@ function createApp() {
   app.use('/api/v1/judgments', auth, requireStaff, judgmentRoutes);
   app.use('/api/v1/rate-tables', auth, requireStaff, rateTableRoutes);
   app.use('/api/v1/research', auth, requireStaff, researchRoutes);
+  app.use('/api/v1/ai', auth, requireStaff, aiRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

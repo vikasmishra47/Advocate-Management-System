@@ -1,6 +1,6 @@
+const { callGemini } = require('./geminiService');
+
 const FIRM = 'Sharma and Associates';
-const DEFAULT_GEMINI_MODEL = 'gemini-2.0-flash';
-const DEFAULT_TIMEOUT_MS = 12000;
 const REVIEW_DISCLAIMER =
   "[This draft was generated for review. It is not a substitute for counsel's judgment.]";
 
@@ -83,66 +83,21 @@ function buildDraftPrompt({ facts, caseContext }) {
  * when GEMINI_API_KEY is configured, falling back to the local template otherwise.
  */
 async function generateFromFactsWithAI({ facts, caseContext }) {
-  const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
-  if (!apiKey || typeof fetch !== 'function') {
+  const res = await callGemini({
+    prompt: buildDraftPrompt({ facts, caseContext }),
+    temperature: 0.3,
+    maxOutputTokens: 1200,
+  });
+
+  if (!res) {
     return { content: fromFacts({ facts, caseContext }), provider: 'template', model: null };
   }
 
-  const model = String(process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL).trim() || DEFAULT_GEMINI_MODEL;
-  const timeoutMs = Number(process.env.GEMINI_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS;
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const content = res.text.includes('not a substitute for counsel')
+    ? res.text
+    : `${res.text}\n\n${REVIEW_DISCLAIMER}\n`;
 
-  try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: buildDraftPrompt({ facts, caseContext }) }],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.3,
-          maxOutputTokens: 1200,
-        },
-      }),
-    });
-
-    if (!response.ok) {
-      console.warn(`Gemini draft generation failed with HTTP ${response.status}; using template fallback.`);
-      return { content: fromFacts({ facts, caseContext }), provider: 'template', model: null };
-    }
-
-    const payload = await response.json();
-    const parts = payload?.candidates?.[0]?.content?.parts;
-    const text = Array.isArray(parts)
-      ? parts
-          .map((part) => part?.text || '')
-          .join('\n')
-          .trim()
-      : '';
-
-    if (!text) {
-      console.warn('Gemini returned an empty draft response; using template fallback.');
-      return { content: fromFacts({ facts, caseContext }), provider: 'template', model: null };
-    }
-
-    const content = text.includes('not a substitute for counsel')
-      ? text
-      : `${text}\n\n${REVIEW_DISCLAIMER}\n`;
-
-    return { content, provider: 'gemini', model };
-  } catch (err) {
-    console.warn(`Gemini draft generation unavailable (${err.name || 'Error'}); using template fallback.`);
-    return { content: fromFacts({ facts, caseContext }), provider: 'template', model: null };
-  } finally {
-    clearTimeout(timer);
-  }
+  return { content, provider: 'gemini', model: res.model };
 }
 
 function generate({ templateName, fields, facts, caseContext, mode }) {
