@@ -108,6 +108,10 @@ export default function AppLayout() {
   return (
     <LayoutGroup>
       <div className="page">
+        <div className="ambient-bg" aria-hidden="true">
+          <span className="ambient-orb ambient-orb-1" />
+          <span className="ambient-orb ambient-orb-2" />
+        </div>
         <RouteProgress />
         <OfflineBanner />
         <div className="app-shell">
@@ -121,7 +125,9 @@ export default function AppLayout() {
           <div className="main">
             <TopBar titleKey={titleKey} />
             <main id="main" className="view-root">
-              <Outlet />
+              <div key={pathname} className="page-transition">
+                <Outlet />
+              </div>
             </main>
           </div>
         </div>

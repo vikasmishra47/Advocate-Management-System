@@ -193,24 +193,18 @@ export default function AIAssistantPage() {
             Client updates (WhatsApp / Email · English / Hinglish), document summaries, hearing prep checklists, and case Q&amp;A.
           </p>
         </div>
-        <span
-          className="badge"
-          style={{
-            padding: '6px 12px',
-            borderRadius: 999,
-            border: '1px solid var(--border, rgba(255,255,255,0.16))',
-            fontSize: 12,
-          }}
-        >
+        <span className={`ai-status-pill${status?.configured ? ' live' : ''}`}>
+          <span className="ai-status-dot" aria-hidden="true" />
           {status?.configured ? `Gemini Live (${status.model})` : 'Free Fallback Mode (Add GEMINI_API_KEY for live AI)'}
         </span>
       </div>
 
       <Tabs tabs={AI_TABS} value={tab} onChange={setTab} />
 
+      <div key={tab} className="page-transition">
       {tab === 'client-update' ? (
         <Panel title="Client Status Update Drafter (WhatsApp / Email)">
-          <form onSubmit={handleClientUpdate} className="form-grid" style={{ display: 'grid', gap: 14 }}>
+          <form onSubmit={handleClientUpdate} style={{ display: 'grid', gap: 14 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
               <FormField label="Case (Optional)" htmlFor="ai-update-case">
                 <select
@@ -273,16 +267,18 @@ export default function AIAssistantPage() {
               </FormField>
             </div>
 
-            <FormField label="Hearing Outcome / Case Update" htmlFor="ai-update-outcome">
-              <textarea
-                id="ai-update-outcome"
-                className="input"
-                rows={4}
-                placeholder="e.g. Arguments heard partly today. Court granted 2 weeks to file reply and listed matter for final hearing."
-                value={updateOutcome}
-                onChange={(e) => setUpdateOutcome(e.target.value)}
-              />
-            </FormField>
+            <div className="ai-full-field">
+              <FormField label="Hearing Outcome / Case Update" htmlFor="ai-update-outcome">
+                <textarea
+                  id="ai-update-outcome"
+                  className="input"
+                  rows={4}
+                  placeholder="e.g. Arguments heard partly today. Court granted 2 weeks to file reply and listed matter for final hearing."
+                  value={updateOutcome}
+                  onChange={(e) => setUpdateOutcome(e.target.value)}
+                />
+              </FormField>
+            </div>
 
             <div>
               <PrimaryButton type="submit" disabled={updateLoading}>
@@ -526,6 +522,7 @@ export default function AIAssistantPage() {
           ) : null}
         </Panel>
       ) : null}
+      </div>
     </div>
   );
 }
