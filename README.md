@@ -8,8 +8,11 @@
 [![JWT](https://img.shields.io/badge/Auth-JWT%20RBAC-000000?logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
 [![Tests](https://img.shields.io/badge/Tests-Jest%20%2B%20Supertest-C21325?logo=jest&logoColor=white)](https://jestjs.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel&logoColor=white)](https://advocate-management-system-three.vercel.app)
 
 Full-stack legal case management for an Indian law firm (demo firm: **Sharma and Associates**). React client, Express REST API, MongoDB. The product brand is **LegalHelp**.
+
+> **Live Demo:** https://advocate-management-system-three.vercel.app *(See [Demo accounts](#demo-accounts) below to sign in.)*
 
 ## Architecture
 
