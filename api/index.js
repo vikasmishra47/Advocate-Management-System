@@ -12,6 +12,9 @@ const { ensureDemoUsers } = require('../server/utils/ensureDemoUsers');
 
 process.env.UPLOAD_DIR = process.env.UPLOAD_DIR || '/tmp/legalhelp-uploads';
 process.env.DISABLE_CRON = process.env.DISABLE_CRON || '1';
+if (!process.env.MONGO_URI && process.env.MONGODB_URI) {
+  process.env.MONGO_URI = process.env.MONGODB_URI;
+}
 
 let app;
 let initPromise;
