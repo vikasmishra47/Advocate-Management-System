@@ -90,7 +90,10 @@ const generateAIDraft = asyncHandler(async (req, res) => {
   const facts = req.body.facts;
   const linkedCase = req.body.linkedCase || req.body.caseId;
   const context = await caseContext(linkedCase);
-  const content = draftGenerationService.fromFacts({ facts, caseContext: context });
+  const { content, provider, model } = await draftGenerationService.generateFromFactsWithAI({
+    facts,
+    caseContext: context,
+  });
 
   if (req.params.id) {
     const existing = await Draft.findByIdAndUpdate(
@@ -99,7 +102,7 @@ const generateAIDraft = asyncHandler(async (req, res) => {
       { new: true, runValidators: true }
     ).populate(populate);
     if (!existing) throw new ApiError(404, 'Draft not found');
-    return res.json({ success: true, data: existing });
+    return res.json({ success: true, data: existing, meta: { provider, model } });
   }
 
   const snippet = (facts || '').slice(0, 32).trim() || 'Untitled';
@@ -113,7 +116,7 @@ const generateAIDraft = asyncHandler(async (req, res) => {
   });
 
   const populated = await Draft.findById(draft._id).populate(populate);
-  res.status(201).json({ success: true, data: populated });
+  res.status(201).json({ success: true, data: populated, meta: { provider, model } });
 });
 
 module.exports = { getAll, getById, create, update, remove, generateAIDraft };

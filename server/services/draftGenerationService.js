@@ -1,4 +1,8 @@
 const FIRM = 'Sharma and Associates';
+const DEFAULT_GEMINI_MODEL = 'gemini-2.0-flash';
+const DEFAULT_TIMEOUT_MS = 12000;
+const REVIEW_DISCLAIMER =
+  "[This draft was generated for review. It is not a substitute for counsel's judgment.]";
 
 const TEMPLATES = {
   'Legal notice': (d) =>
@@ -55,6 +59,92 @@ function fromFacts({ facts, caseContext }) {
   return `AI-ASSISTED DRAFT\n\nIN THE MATTER OF: ${matter}\nCourt: ${court}\n\nSTATEMENT OF FACTS\n${facts || '—'}\n\nSUBMISSIONS\n1. The facts set out above disclose a cause that requires adjudication.\n2. The client is entitled to the reliefs indicated by the record.\n\nPRAYER\nIt is most respectfully prayed that this Hon'ble Court may be pleased to grant such orders as are just and proper in the facts of the case.\n\n[This draft was generated for review. It is not a substitute for counsel's judgment.]\n`;
 }
 
+function buildDraftPrompt({ facts, caseContext }) {
+  const matter = caseContext
+    ? `${caseContext.clientName || ''} — ${caseContext.caseNumber || caseContext.title || ''}`.trim()
+    : 'General advice';
+  const court = caseContext?.court || 'Not specified';
+
+  return [
+    `You are a legal drafting assistant for an Indian law firm (${FIRM}).`,
+    'Prepare a concise, well-structured legal draft in plain text (no markdown code fences) suitable for advocate review.',
+    'Use clear headings: IN THE MATTER OF, STATEMENT OF FACTS, SUBMISSIONS, and PRAYER.',
+    'Do NOT fabricate case citations, statute sections, dates, or party names not provided in the facts.',
+    'Mark any missing factual details with [TO BE CONFIRMED].',
+    '',
+    `Matter: ${matter}`,
+    `Court: ${court}`,
+    `Facts: ${facts || '—'}`,
+  ].join('\n');
+}
+
+/**
+ * Generate a draft from case facts using Google Gemini (free tier supported)
+ * when GEMINI_API_KEY is configured, falling back to the local template otherwise.
+ */
+async function generateFromFactsWithAI({ facts, caseContext }) {
+  const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey || typeof fetch !== 'function') {
+    return { content: fromFacts({ facts, caseContext }), provider: 'template', model: null };
+  }
+
+  const model = String(process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL).trim() || DEFAULT_GEMINI_MODEL;
+  const timeoutMs = Number(process.env.GEMINI_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: buildDraftPrompt({ facts, caseContext }) }],
+          },
+        ],
+        generationConfig: {
+          temperature: 0.3,
+          maxOutputTokens: 1200,
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      console.warn(`Gemini draft generation failed with HTTP ${response.status}; using template fallback.`);
+      return { content: fromFacts({ facts, caseContext }), provider: 'template', model: null };
+    }
+
+    const payload = await response.json();
+    const parts = payload?.candidates?.[0]?.content?.parts;
+    const text = Array.isArray(parts)
+      ? parts
+          .map((part) => part?.text || '')
+          .join('\n')
+          .trim()
+      : '';
+
+    if (!text) {
+      console.warn('Gemini returned an empty draft response; using template fallback.');
+      return { content: fromFacts({ facts, caseContext }), provider: 'template', model: null };
+    }
+
+    const content = text.includes('not a substitute for counsel')
+      ? text
+      : `${text}\n\n${REVIEW_DISCLAIMER}\n`;
+
+    return { content, provider: 'gemini', model };
+  } catch (err) {
+    console.warn(`Gemini draft generation unavailable (${err.name || 'Error'}); using template fallback.`);
+    return { content: fromFacts({ facts, caseContext }), provider: 'template', model: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function generate({ templateName, fields, facts, caseContext, mode }) {
   if (mode === 'ai' || (!templateName && facts)) {
     return fromFacts({ facts, caseContext });
@@ -62,4 +152,11 @@ function generate({ templateName, fields, facts, caseContext, mode }) {
   return fromTemplate(templateName, fields || {});
 }
 
-module.exports = { generate, fromTemplate, fromFacts, TEMPLATES };
+module.exports = {
+  generate,
+  fromTemplate,
+  fromFacts,
+  generateFromFactsWithAI,
+  buildDraftPrompt,
+  TEMPLATES,
+};
